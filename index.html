@@ -884,8 +884,8 @@ function compose(){var t=inp.value.trim();if(ATT.some(function(a){return !a.path
  var ok=ATT.filter(function(a){return a.path;});if(!t&&!ok.length)return null;var ni=0,nf=0;
  var ls=ok.map(function(a){return a.kind==='image'?'[Image #'+(++ni)+': '+a.path+']':'[File #'+(++nf)+': '+a.path+']';});
  if(!t)t=ok.length>1?'Look at the attached files.':'Look at the attached file.';t+=ls.length?'\n\n'+ls.join('\n'):'';ATT=[];paintAtt();inp.value='';grow();return t;}
-function submit(){if(!cur)return;var t=compose();if(!t)return;if(t.charAt(0)!=='/')S.lastUser=t;follow=true;cmd(t).catch(function(){$('off').classList.add('on');});}
-function enqueue(){if(!cur)return;var t=compose();if(!t)return;if(!S.running){if(t.charAt(0)!=='/')S.lastUser=t;cmd(t);return;}QUEUE.push({sid:cur.id,t:t});paintQueue();}
+function submit(){if(!cur)return;var t=compose();if(!t)return;if(t.charAt(0)!=='/')S.lastUser=t;follow=true;cmd(t).catch(function(){if(!inp.value.trim()){inp.value=t;grow();}$('off').classList.add('on');});}
+function enqueue(){if(!cur)return;if(!S.running){submit();return;}var t=compose();if(!t)return;QUEUE.push({sid:cur.id,t:t});paintQueue();}
 function paintQueue(){var q=QUEUE.filter(function(x){return cur&&x.sid===cur.id;});var el=$('qd');el.classList.toggle('on',q.length>0);
  el.innerHTML=q.length?'Queued for when this turn finishes:'+q.map(function(x,i){return '<div class="qi"><span>'+esc(x.t)+'</span><button class="ib qn" data-n="'+i+'" title="Send to the running task now">Send now</button><button class="ib" data-q="'+i+'" title="Remove">×</button></div>';}).join(''):'';
  el.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){sendNow(+b.dataset.n);};});
@@ -893,7 +893,7 @@ function paintQueue(){var q=QUEUE.filter(function(x){return cur&&x.sid===cur.id;
 function flushQueue(){if(!cur)return;var i=QUEUE.findIndex(function(x){return x.sid===cur.id;});if(i<0)return;var x=QUEUE.splice(i,1)[0];paintQueue();if(x.t.charAt(0)!=='/')S.lastUser=x.t;cmd(x.t);}
 $('go').onclick=function(){if(this.classList.contains('stop')){post('stop',{});stepTo('Stopping…');return;}(S&&S.running&&SET('enterRunning','send')==='queue')?enqueue():submit();};
 $('ql').onclick=function(){enqueue();};
-function sendNow(i){var n=0,x=null;QUEUE=QUEUE.filter(function(y){if(y.sid!==cur.id)return true;if(n++===i){x=y;return false;}return true;});paintQueue();if(!x)return;if(x.t.charAt(0)!=='/')S.lastUser=x.t;follow=true;cmd(x.t).catch(function(){QUEUE.push(x);paintQueue();$('off').classList.add('on');});}
+function sendNow(i){var n=0,x=null,at=-1;QUEUE=QUEUE.filter(function(y,k){if(y.sid!==cur.id)return true;if(n++===i){x=y;at=k;return false;}return true;});paintQueue();if(!x)return;if(x.t.charAt(0)!=='/')S.lastUser=x.t;follow=true;cmd(x.t).catch(function(){QUEUE.splice(Math.min(at,QUEUE.length),0,x);paintQueue();$('off').classList.add('on');});}
 inp.addEventListener('keydown',function(e){var q=S&&S.running&&SET('enterRunning','send')==='queue';if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();q?submit():enqueue();return;}
  if(e.key==='Enter'&&!e.shiftKey&&q&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();enqueue();return;}
  if(e.key==='Enter'&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();submit();}});
@@ -998,7 +998,7 @@ function loadStatus(){return jget(API+'status').then(function(j){STAT=j.status||
 function addDevice(){dlgOpen('<h2>Add a device</h2><p>Run your agent on the machine and register its sessions with your backend. It shows up here by itself.</p><div class="btns"><button class="btn pri" data-x>Done</button></div>');}
 function paintMTop(){if(!cur)return;$('mttl').textContent=sname(cur);$('msub').textContent='Remote Control · '+shortHost(cur.machine);
  $('mstat').innerHTML=S&&S.running?'<span class="spin2"></span>':'<span class="idle3"></span>';
- inp.placeholder=S&&S.running&&isM()?'Send to the running task…':(isM()?'Message Claude Clone…':'Enter to send, Ctrl+Enter to queue for later');}
+ var qm=SET('enterRunning','send')==='queue';inp.placeholder=S&&S.running&&isM()?(qm?'Queue for after this turn…':'Send to the running task…'):(isM()?'Message Claude Clone…':(S&&S.running&&qm?'Enter to queue for later, Ctrl+Enter to send to the running task':'Enter to send, Ctrl+Enter to queue for later'));}
 $('mback').onclick=function(){markSeen(cur);setView('home');paintM();history.replaceState(null,'',location.pathname);};
 $('mmenu').onclick=function(){document.body.classList.add('mside');paintM();};
 $('mdots').onclick=function(){if(!cur)return;var me=this;
