@@ -72,7 +72,11 @@ This works with any agent loop: Claude Code-style CLIs, OpenAI-compatible endpoi
 
 ## License
 
-MIT. This is an independent project, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
+GNU Affero General Public License v3.0 (AGPL-3.0, see `LICENSE`). If you distribute a modified version or run one as a network service, you must publish your changes under the AGPL-3.0.
+
+**Commercial license:** to use this in closed-source products or services without the AGPL obligations, contact the truthprotectors organization (open a GitHub issue titled "Commercial license").
+
+This is an independent project, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
 
 ## More from truthprotectors
 
